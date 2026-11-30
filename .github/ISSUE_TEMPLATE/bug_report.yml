@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in BurgerByte Bot
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Send /menu
+        2. Tap Classic Combo
+        3. Open Cart...
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "e.g. 3.12 or 3.14"

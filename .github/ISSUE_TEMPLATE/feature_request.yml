@@ -1,0 +1,29 @@
+name: Feature Request
+description: Propose a new feature or enhancement for BurgerByte Bot
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: What would you like BurgerByte Bot to do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Project Area
+      options:
+        - Menu & Combos
+        - Cart & Pricing
+        - Checkout & Orders
+        - Database & Config
+        - CI / DevOps
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: How will we know this feature is done?

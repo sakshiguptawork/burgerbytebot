@@ -1,6 +1,7 @@
+"""Database models, migrations, menu seeding, cart totals, and orders."""
+
 from __future__ import annotations
 
-import os
 from datetime import datetime, timezone
 from typing import Any
 
@@ -17,9 +18,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session, declarative_base, relationship, sessionmaker
 
-Base = declarative_base()
+from burgerbyte.config import get_database_url
 
-DEFAULT_DATABASE_URL = "sqlite:///shop.db"
+Base = declarative_base()
 
 DEFAULT_MENU_ITEMS: list[dict[str, Any]] = [
     {
@@ -116,6 +117,8 @@ PROMO_RULES: dict[str, dict[str, Any]] = {
         "description": "$5.00 off orders of $20.00 or more",
     },
 }
+
+_default_session_factory: sessionmaker | None = None
 
 
 class MenuItem(Base):
@@ -244,7 +247,7 @@ def seed_menu_items(db: Session) -> None:
 
 def init_db(database_url: str | None = None):
     """Initialize database tables, run migrations, seed menu, and return sessionmaker."""
-    url = database_url or os.getenv("DATABASE_URL") or DEFAULT_DATABASE_URL
+    url = database_url or get_database_url()
     db_engine = create_engine(url)
     Base.metadata.create_all(db_engine)
     _migrate_legacy_cart_table(db_engine)
@@ -252,6 +255,14 @@ def init_db(database_url: str | None = None):
     with factory() as db:
         seed_menu_items(db)
     return db_engine, factory
+
+
+def get_default_session_factory() -> sessionmaker:
+    """Lazily initialize and return the default application sessionmaker."""
+    global _default_session_factory
+    if _default_session_factory is None:
+        _, _default_session_factory = init_db()
+    return _default_session_factory
 
 
 def get_menu_items(db: Session, category: str | None = None) -> list[MenuItem]:
@@ -409,7 +420,6 @@ def calculate_cart_summary(db: Session, user_id: int) -> dict[str, Any]:
     promo_code = meta.promo_code if meta else None
     discount_cents = _compute_promo_discount(promo_code, subtotal_cents)
     if promo_code and discount_cents == 0 and subtotal_cents > 0:
-        # Subtotal dropped below promo minimum (e.g. after reducing quantity)
         promo_code = None
 
     total_cents = max(0, subtotal_cents - discount_cents)
@@ -458,6 +468,7 @@ def checkout_cart(
     db.query(UserCartMeta).filter(UserCartMeta.user_id == user_id).delete()
     db.commit()
     db.refresh(order)
+    _ = list(order.items)
     return order
 
 
@@ -470,10 +481,6 @@ def get_user_orders(db: Session, user_id: int, limit: int = 5) -> list[Order]:
         .limit(limit)
         .all()
     )
-    # Eagerly access items while session is open
     for order in orders:
         _ = list(order.items)
     return orders
-
-
-engine, session_local = init_db()

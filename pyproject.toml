@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "burgerbyte-bot"
+version = "0.2.0"
+description = "BurgerByte Telegram ordering bot with combos, total calculation, promo codes, and SQLite order persistence."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Sakshi Gupta", email = "sgwork2007@gmail.com" },
+]
+dependencies = [
+    "python-telegram-bot==22.8",
+    "SQLAlchemy==2.1.9",
+]
+
+[project.scripts]
+burgerbyte = "burgerbyte.bot:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
